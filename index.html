@@ -1,0 +1,1310 @@
+<!--
+================================================================================
+EINKLEIDUNGS-HILFSTOOL
+================================================================================
+
+ZWECK:
+Privates Orientierungstool für den Bereich Bekleidung & Ausrüstung.
+Dient der Gesprächsvorbereitung und dem Erwartungsmanagement.
+KEIN Fachverfahren, KEIN Entscheidungssystem, KEINE Dokumentenverwaltung.
+
+PRIVACY-HINWEIS:
+- Keine personenbezogenen Daten eingeben (Namen, Nummern, Größen)
+- Keine Persistenz außer Theme-Präferenz (localStorage)
+- Session-only Verarbeitung: Reload = Reset
+- Keine externen Verbindungen, keine APIs
+
+DEPLOYMENT (Cloudflare Pages):
+1. Repository mit dieser index.html im Root
+2. Build-Command: (leer lassen)
+3. Output-Directory: /
+4. Fertig - keine weiteren Einstellungen nötig
+
+LIZENZ:
+Frei verwendbar für private Zwecke.
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Privates Orientierungstool für Bekleidung und Ausrüstung">
+    <meta name="theme-color" content="#1a365d" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a202c" media="(prefers-color-scheme: dark)">
+    <title>Einkleidungs-Hilfstool</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRWlua2xlaWR1bmdzLUhpbGZzdG9vbCIsInNob3J0X25hbWUiOiJFaW5rbGVpZHVuZyIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjZmZmZmZmIiwidGhlbWVfY29sb3IiOiIjMWEzNjVkIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnPjxyZWN0IGZpbGw9JyUyMzFhMzY1ZCcgd2lkdGg9JzEwMCcgaGVpZ2h0PScxMDAnIHJ4PScyMCcvPjx0ZXh0IHg9JzUwJycgeT0nNjUnIGZvbnQtc2l6ZT0nNTAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J3doaXRlJz7wn5GVPC90ZXh0Pjwvc3ZnPiIsInNpemVzIjoiYW55IiwidHlwZSI6ImltYWdlL3N2Zyt4bWwifV19">
+
+    <style>
+        /* =================================================================
+           CSS VARIABLEN & THEMING
+           ================================================================= */
+        :root {
+            /* Farben - Hell */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f7fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --accent-color: #2b6cb0;
+            --accent-hover: #1a365d;
+            --success-color: #38a169;
+            --warning-color: #d69e2e;
+            --error-color: #c53030;
+            --success-bg: #f0fff4;
+            --warning-bg: #fffff0;
+            --error-bg: #fff5f5;
+
+            /* Abstände */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+
+            /* Radien */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+
+            /* Schatten */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+            /* Touch-Target */
+            --touch-min: 44px;
+
+            /* Action Bar Höhe */
+            --action-bar-height: 64px;
+        }
+
+        /* Dunkler Modus */
+        [data-theme="dark"] {
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+            --accent-color: #63b3ed;
+            --accent-hover: #90cdf4;
+            --success-bg: #1c4532;
+            --warning-bg: #5f4b1b;
+            --error-bg: #5c1f1f;
+        }
+
+        /* System-Präferenz respektieren */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg-primary: #1a202c;
+                --bg-secondary: #2d3748;
+                --bg-card: #2d3748;
+                --text-primary: #f7fafc;
+                --text-secondary: #e2e8f0;
+                --text-muted: #a0aec0;
+                --border-color: #4a5568;
+                --accent-color: #63b3ed;
+                --accent-hover: #90cdf4;
+                --success-bg: #1c4532;
+                --warning-bg: #5f4b1b;
+                --error-bg: #5c1f1f;
+            }
+        }
+
+        /* =================================================================
+           RESET & BASIS
+           ================================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: calc(var(--action-bar-height) + env(safe-area-inset-bottom, 0px) + var(--spacing-md));
+        }
+
+        /* =================================================================
+           LAYOUT
+           ================================================================= */
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: var(--spacing-md);
+        }
+
+        /* =================================================================
+           HEADER
+           ================================================================= */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) 0;
+            margin-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-sm);
+            min-width: var(--touch-min);
+            min-height: var(--touch-min);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: background-color 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-color);
+        }
+
+        /* =================================================================
+           SEGMENTED CONTROL (Moduswechsel)
+           ================================================================= */
+        .segmented-control {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-xs);
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .segment-btn {
+            flex: 1;
+            padding: var(--spacing-sm) var(--spacing-md);
+            min-height: var(--touch-min);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .segment-btn.active {
+            background: var(--bg-card);
+            color: var(--accent-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .segment-btn:not(.active):hover {
+            color: var(--text-primary);
+        }
+
+        /* =================================================================
+           CARDS
+           ================================================================= */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        /* =================================================================
+           FORMULARE
+           ================================================================= */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            min-height: var(--touch-min);
+            font-size: 1rem;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a5568' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right var(--spacing-sm) center;
+            padding-right: 2.5rem;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            min-height: var(--touch-min);
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: var(--spacing-md);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* =================================================================
+           ERGEBNIS-BEREICH
+           ================================================================= */
+        .result-section {
+            display: none;
+        }
+
+        .result-section.visible {
+            display: block;
+        }
+
+        .result-item {
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-success {
+            background: var(--success-bg);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .result-warning {
+            background: var(--warning-bg);
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .result-error {
+            background: var(--error-bg);
+            border-left: 4px solid var(--error-color);
+        }
+
+        .result-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .result-text {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+        }
+
+        /* Ampel-System */
+        .ampel {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .ampel-green {
+            background: var(--success-bg);
+            border: 2px solid var(--success-color);
+        }
+
+        .ampel-yellow {
+            background: var(--warning-bg);
+            border: 2px solid var(--warning-color);
+        }
+
+        .ampel-red {
+            background: var(--error-bg);
+            border: 2px solid var(--error-color);
+        }
+
+        .ampel-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .ampel-content {
+            flex: 1;
+        }
+
+        .ampel-status {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .ampel-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Checkliste */
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .checklist-label {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        /* Zeitstempel */
+        .timestamp {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-sm);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* =================================================================
+           MODE PANELS
+           ================================================================= */
+        .mode-panel {
+            display: none;
+        }
+
+        .mode-panel.active {
+            display: block;
+        }
+
+        /* =================================================================
+           ACTION BAR (Sticky, Mobile)
+           ================================================================= */
+        .action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: var(--spacing-sm);
+            padding-bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            gap: var(--spacing-sm);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .action-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm);
+            min-height: var(--touch-min);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-btn-icon {
+            font-size: 1.25rem;
+        }
+
+        .action-btn-reset {
+            color: var(--error-color);
+        }
+
+        /* =================================================================
+           FOOTER / DISCLAIMER
+           ================================================================= */
+        .disclaimer {
+            text-align: center;
+            padding: var(--spacing-lg) var(--spacing-md);
+            margin-top: var(--spacing-xl);
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+            line-height: 1.5;
+        }
+
+        .disclaimer strong {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        /* =================================================================
+           TOAST NOTIFICATIONS
+           ================================================================= */
+        .toast {
+            position: fixed;
+            top: var(--spacing-lg);
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            z-index: 200;
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* =================================================================
+           PRINT STYLES
+           ================================================================= */
+        @media print {
+            /* Alles ausblenden außer Ergebnis */
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+            }
+
+            .header,
+            .segmented-control,
+            .card:not(.result-section),
+            .action-bar,
+            .disclaimer,
+            .theme-toggle,
+            .btn-primary,
+            .form-group,
+            .card-title,
+            .mode-panel:not(.active) {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100% !important;
+                padding: 20mm !important;
+            }
+
+            .result-section {
+                display: block !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            /* Wasserzeichen */
+            .result-section::before {
+                content: "PRIVAT - KEINE PERSONENDATEN";
+                display: block;
+                text-align: center;
+                font-size: 12pt;
+                color: #999;
+                padding: 10mm 0;
+                border-bottom: 1px solid #ccc;
+                margin-bottom: 10mm;
+            }
+
+            /* Ergebnis-Styling für Druck */
+            .result-item {
+                border-left-width: 2px !important;
+                page-break-inside: avoid;
+            }
+
+            .ampel {
+                border-width: 1px !important;
+            }
+
+            .timestamp {
+                margin-top: 10mm;
+                font-size: 10pt;
+            }
+
+            /* Print footer */
+            .result-section::after {
+                content: "Erstellt mit privatem Hilfstool - Nicht rechtsverbindlich";
+                display: block;
+                text-align: center;
+                font-size: 10pt;
+                color: #999;
+                padding-top: 10mm;
+                margin-top: 10mm;
+                border-top: 1px solid #ccc;
+            }
+        }
+
+        /* =================================================================
+           RESPONSIVE
+           ================================================================= */
+        @media (min-width: 640px) {
+            .container {
+                padding: var(--spacing-xl);
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .segment-btn {
+                font-size: 1rem;
+            }
+
+            .action-bar {
+                position: static;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                padding: 0;
+                margin-top: var(--spacing-lg);
+            }
+
+            body {
+                padding-bottom: var(--spacing-md);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast für Benachrichtigungen -->
+    <div id="toast" class="toast"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Einkleidungs-Hilfstool</h1>
+            <button class="theme-toggle" id="themeToggle" aria-label="Theme wechseln">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </header>
+
+        <!-- Moduswahl -->
+        <div class="segmented-control" role="tablist">
+            <button class="segment-btn active" role="tab" data-mode="kurzfrist" aria-selected="true">
+                Kurzfrist-Check
+            </button>
+            <button class="segment-btn" role="tab" data-mode="nachweis" aria-selected="false">
+                Nachweis-Check
+            </button>
+        </div>
+
+        <!-- ============================================================
+             MODUS 1: KURZFRIST-CHECK
+             ============================================================ -->
+        <div class="mode-panel active" id="panel-kurzfrist">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>📋</span>
+                    Was ist heute realistisch?
+                </h2>
+
+                <div class="form-group">
+                    <label class="form-label" for="vorlauf">Vorlauf</label>
+                    <select class="form-select" id="vorlauf">
+                        <option value="">Bitte wählen...</option>
+                        <option value="unter24">Unter 24 Stunden</option>
+                        <option value="24-72">24 – 72 Stunden</option>
+                        <option value="regulaer">Regulär (> 72h)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="anlass">Anlass</label>
+                    <select class="form-select" id="anlass">
+                        <option value="">Bitte wählen...</option>
+                        <option value="versetzung">Versetzung</option>
+                        <option value="dienstantritt">Dienstantritt</option>
+                        <option value="einsatz">Einsatz</option>
+                        <option value="sonstiges">Sonstiges</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="lage">Aktuelle Lage</label>
+                    <select class="form-select" id="lage">
+                        <option value="">Bitte wählen...</option>
+                        <option value="normal">Normal</option>
+                        <option value="angespannt">Angespannt</option>
+                        <option value="kritisch">Kritisch</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="kategorie">Kategorie</label>
+                    <select class="form-select" id="kategorie">
+                        <option value="">Bitte wählen...</option>
+                        <option value="feldanzug">Feldanzug</option>
+                        <option value="dienstanzug">Dienstanzug</option>
+                        <option value="schutz">Schutzausrüstung</option>
+                        <option value="gemischt">Gemischt</option>
+                    </select>
+                </div>
+
+                <button class="btn-primary" id="btnKurzfrist">Einschätzung anzeigen</button>
+            </div>
+
+            <!-- Ergebnis Kurzfrist -->
+            <div class="card result-section" id="result-kurzfrist">
+                <div id="kurzfrist-output"></div>
+                <div class="timestamp" id="timestamp-kurzfrist"></div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+             MODUS 2: NACHWEIS-CHECK
+             ============================================================ -->
+        <div class="mode-panel" id="panel-nachweis">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>📄</span>
+                    Formale Plausibilität
+                </h2>
+
+                <div class="form-group">
+                    <label class="form-label" for="nachweistyp">Nachweistyp</label>
+                    <select class="form-select" id="nachweistyp">
+                        <option value="">Bitte wählen...</option>
+                        <option value="einkleidung">Einkleidung</option>
+                        <option value="rueckgabe">Rückgabe</option>
+                        <option value="tausch">Tausch</option>
+                        <option value="verlust">Verlust</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="zeitrahmen">Zeitrahmen</label>
+                    <select class="form-select" id="zeitrahmen">
+                        <option value="">Bitte wählen...</option>
+                        <option value="regulaer">Regulär</option>
+                        <option value="kurzfristig">Kurzfristig</option>
+                        <option value="nachtraeglich">Nachträglich</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="besonderheit">Besonderheit</label>
+                    <select class="form-select" id="besonderheit">
+                        <option value="">Bitte wählen...</option>
+                        <option value="keine">Keine</option>
+                        <option value="teillieferung">Teillieferung</option>
+                        <option value="ersatz">Ersatz</option>
+                    </select>
+                </div>
+
+                <button class="btn-primary" id="btnNachweis">Plausibilität prüfen</button>
+            </div>
+
+            <!-- Ergebnis Nachweis -->
+            <div class="card result-section" id="result-nachweis">
+                <div id="nachweis-output"></div>
+                <div class="timestamp" id="timestamp-nachweis"></div>
+            </div>
+        </div>
+
+        <!-- Action Bar (Desktop-Position) -->
+        <div class="action-bar" id="actionBar">
+            <button class="action-btn" id="btnCopy" disabled>
+                <span class="action-btn-icon">📋</span>
+                <span>Kopieren</span>
+            </button>
+            <button class="action-btn" id="btnPrint" disabled>
+                <span class="action-btn-icon">🖨️</span>
+                <span>Drucken</span>
+            </button>
+            <button class="action-btn action-btn-reset" id="btnReset">
+                <span class="action-btn-icon">🔄</span>
+                <span>Neuer Fall</span>
+            </button>
+        </div>
+
+        <!-- Disclaimer -->
+        <footer class="disclaimer">
+            <strong>Privates Hilfstool – keine dienstliche IT.</strong>
+            Keine personenbezogenen Daten eingeben.<br>
+            Alle Angaben dienen nur der Orientierung und sind nicht verbindlich.
+        </footer>
+    </div>
+
+    <script>
+        /* =================================================================
+           ANWENDUNGSLOGIK
+           ================================================================= */
+
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // DOM-Elemente
+            // ============================================================
+            const elements = {
+                // Theme
+                themeToggle: document.getElementById('themeToggle'),
+                themeIcon: document.getElementById('themeIcon'),
+
+                // Moduswahl
+                segmentBtns: document.querySelectorAll('.segment-btn'),
+                modePanels: document.querySelectorAll('.mode-panel'),
+
+                // Kurzfrist-Check
+                vorlauf: document.getElementById('vorlauf'),
+                anlass: document.getElementById('anlass'),
+                lage: document.getElementById('lage'),
+                kategorie: document.getElementById('kategorie'),
+                btnKurzfrist: document.getElementById('btnKurzfrist'),
+                resultKurzfrist: document.getElementById('result-kurzfrist'),
+                kurzfristOutput: document.getElementById('kurzfrist-output'),
+                timestampKurzfrist: document.getElementById('timestamp-kurzfrist'),
+
+                // Nachweis-Check
+                nachweistyp: document.getElementById('nachweistyp'),
+                zeitrahmen: document.getElementById('zeitrahmen'),
+                besonderheit: document.getElementById('besonderheit'),
+                btnNachweis: document.getElementById('btnNachweis'),
+                resultNachweis: document.getElementById('result-nachweis'),
+                nachweisOutput: document.getElementById('nachweis-output'),
+                timestampNachweis: document.getElementById('timestamp-nachweis'),
+
+                // Actions
+                btnCopy: document.getElementById('btnCopy'),
+                btnPrint: document.getElementById('btnPrint'),
+                btnReset: document.getElementById('btnReset'),
+
+                // Toast
+                toast: document.getElementById('toast')
+            };
+
+            // ============================================================
+            // THEME-VERWALTUNG
+            // ============================================================
+            function initTheme() {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme) {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                    updateThemeIcon(savedTheme);
+                } else {
+                    // System-Präferenz
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    updateThemeIcon(prefersDark ? 'dark' : 'light');
+                }
+            }
+
+            function updateThemeIcon(theme) {
+                elements.themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+
+            function toggleTheme() {
+                const current = document.documentElement.getAttribute('data-theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+                let newTheme;
+                if (current === 'dark') {
+                    newTheme = 'light';
+                } else if (current === 'light') {
+                    newTheme = 'dark';
+                } else {
+                    // Keine explizite Einstellung, wechsle von System-Präferenz
+                    newTheme = prefersDark ? 'light' : 'dark';
+                }
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+            }
+
+            // ============================================================
+            // MODUSWECHSEL
+            // ============================================================
+            function switchMode(mode) {
+                elements.segmentBtns.forEach(btn => {
+                    const isActive = btn.dataset.mode === mode;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-selected', isActive);
+                });
+
+                elements.modePanels.forEach(panel => {
+                    panel.classList.toggle('active', panel.id === `panel-${mode}`);
+                });
+
+                updateActionButtons();
+            }
+
+            // ============================================================
+            // KURZFRIST-CHECK LOGIK
+            // ============================================================
+
+            // Textbausteine für Kombinationsmatrix
+            const kurzfristTexte = {
+                realistisch: {
+                    // Vorlauf × Lage × Kategorie
+                    'unter24_normal_feldanzug': 'Standardgrößen Feldanzug können bei normaler Lage auch kurzfristig verfügbar sein.',
+                    'unter24_normal_dienstanzug': 'Dienstanzug-Basics in Standardgrößen oft kurzfristig möglich.',
+                    'unter24_normal_schutz': 'Grundlegende Schutzausrüstung häufig zeitnah ausgabefähig.',
+                    'unter24_normal_gemischt': 'Teile der Ausstattung können heute ausgegeben werden.',
+                    'unter24_angespannt_feldanzug': 'Reduzierte Auswahl, aber Grundausstattung möglich.',
+                    'unter24_angespannt_dienstanzug': 'Eingeschränkte Verfügbarkeit, Basisartikel möglich.',
+                    'unter24_angespannt_schutz': 'Priorisierte Schutzausrüstung verfügbar, Details nach Bestand.',
+                    'unter24_angespannt_gemischt': 'Selektive Ausgabe nach Priorität und Verfügbarkeit.',
+                    'unter24_kritisch_feldanzug': 'Nur absolut notwendige Artikel, Rest später.',
+                    'unter24_kritisch_dienstanzug': 'Minimale Sofortausgabe nach Dringlichkeit.',
+                    'unter24_kritisch_schutz': 'Einsatzrelevante Schutzausrüstung vorrangig.',
+                    'unter24_kritisch_gemischt': 'Fokus auf einsatzrelevante Kernausstattung.',
+                    '24-72_normal_feldanzug': 'Vollständige Feldanzug-Ausstattung in der Regel möglich.',
+                    '24-72_normal_dienstanzug': 'Kompletter Dienstanzug meist realisierbar.',
+                    '24-72_normal_schutz': 'Standardmäßige Schutzausrüstung komplett möglich.',
+                    '24-72_normal_gemischt': 'Umfassende Ausstattung bei guter Planung möglich.',
+                    '24-72_angespannt_feldanzug': 'Feldanzug weitgehend komplett, Sondergrößen fraglich.',
+                    '24-72_angespannt_dienstanzug': 'Dienstanzug meist vollständig, Anpassungen später.',
+                    '24-72_angespannt_schutz': 'Schutzausrüstung nach Verfügbarkeit und Priorität.',
+                    '24-72_angespannt_gemischt': 'Kernausstattung komplett, Ergänzungen nach Lage.',
+                    '24-72_kritisch_feldanzug': 'Grundausstattung Feld priorisiert, Extras nachrangig.',
+                    '24-72_kritisch_dienstanzug': 'Basisausstattung Dienst bei kritischer Lage eingeschränkt.',
+                    '24-72_kritisch_schutz': 'Schutzausrüstung nach Einsatzpriorität.',
+                    '24-72_kritisch_gemischt': 'Einsatzrelevantes zuerst, Rest gestaffelt.',
+                    'regulaer_normal_feldanzug': 'Vollständige Ausstattung inkl. Sondergrößen planbar.',
+                    'regulaer_normal_dienstanzug': 'Komplette Ausstattung mit Anpassungen möglich.',
+                    'regulaer_normal_schutz': 'Vollständige Schutzausrüstung nach Bedarf.',
+                    'regulaer_normal_gemischt': 'Umfassende Komplettausstattung realistisch.',
+                    'regulaer_angespannt_feldanzug': 'Gute Planung ermöglicht vollständige Ausstattung.',
+                    'regulaer_angespannt_dienstanzug': 'Dienstanzug komplett bei rechtzeitiger Anforderung.',
+                    'regulaer_angespannt_schutz': 'Schutzausrüstung bei Vorlauf in der Regel komplett.',
+                    'regulaer_angespannt_gemischt': 'Mit Vorlauf auch bei angespannter Lage machbar.',
+                    'regulaer_kritisch_feldanzug': 'Einsatzausstattung priorisiert, Rest nach Normalisierung.',
+                    'regulaer_kritisch_dienstanzug': 'Dienstanzug nachrangig bei kritischer Lage.',
+                    'regulaer_kritisch_schutz': 'Schutzausrüstung nach Einsatzpriorität vollständig.',
+                    'regulaer_kritisch_gemischt': 'Priorisierte Ausgabe nach Einsatzrelevanz.'
+                },
+                nachreichung: {
+                    'unter24': 'Sondergrößen, spezielle Artikel oder größenabhängige Anpassungen werden häufig nachgereicht.',
+                    '24-72': 'Individuelle Anpassungen oder nicht vorrätige Artikel können nachfolgen.',
+                    'regulaer': 'Bei vollständiger Planung sind Nachlieferungen selten nötig.'
+                },
+                grenzen: {
+                    'unter24_kritisch': 'Bei kritischer Lage und extrem kurzer Vorlaufzeit sind erhebliche Einschränkungen wahrscheinlich.',
+                    'unter24_angespannt': 'Kurzfristige Anfragen bei angespannter Lage führen oft zu Kompromissen.',
+                    'unter24_normal': 'Auch bei normaler Lage ist sehr kurzfristig nicht alles sofort verfügbar.',
+                    '24-72_kritisch': 'Kritische Lagen erfordern Priorisierung – nicht alles ist gleichzeitig möglich.',
+                    '24-72_angespannt': 'Angespannte Lagen können zu Verzögerungen bei Nicht-Standard-Artikeln führen.',
+                    '24-72_normal': 'In der Regel wenige Einschränkungen bei diesem Vorlauf.',
+                    'regulaer_kritisch': 'Selbst bei gutem Vorlauf sind kritische Lagen limitierend.',
+                    'regulaer_angespannt': 'Mit Vorlauf sind auch angespannte Lagen meist beherrschbar.',
+                    'regulaer_normal': 'Optimale Bedingungen – sachliche Grenzen sind minimal.'
+                }
+            };
+
+            function generateKurzfristResult() {
+                const vorlauf = elements.vorlauf.value;
+                const anlass = elements.anlass.value;
+                const lage = elements.lage.value;
+                const kategorie = elements.kategorie.value;
+
+                if (!vorlauf || !anlass || !lage || !kategorie) {
+                    showToast('Bitte alle Felder ausfüllen');
+                    return;
+                }
+
+                // Schlüssel für Matrix
+                const key = `${vorlauf}_${lage}_${kategorie}`;
+                const keyVorlaufLage = `${vorlauf}_${lage}`;
+
+                // Texte ermitteln (mit Fallbacks)
+                const realistisch = kurzfristTexte.realistisch[key] ||
+                    'Eine konkrete Einschätzung hängt von den lokalen Gegebenheiten ab.';
+                const nachreichung = kurzfristTexte.nachreichung[vorlauf] ||
+                    'Ergänzende Artikel können je nach Verfügbarkeit nachfolgen.';
+                const grenzen = kurzfristTexte.grenzen[keyVorlaufLage] ||
+                    'Individuelle Faktoren können die Verfügbarkeit beeinflussen.';
+
+                // Anlass-spezifische Ergänzung
+                let anlassHinweis = '';
+                if (anlass === 'einsatz') {
+                    anlassHinweis = ' Einsatzbezogene Artikel werden in der Regel priorisiert.';
+                } else if (anlass === 'dienstantritt') {
+                    anlassHinweis = ' Bei Dienstantritt wird eine Grundausstattung angestrebt.';
+                }
+
+                // HTML generieren
+                const html = `
+                    <div class="result-item result-success">
+                        <div class="result-label">✅ Heute realistisch</div>
+                        <div class="result-text">${realistisch}${anlassHinweis}</div>
+                    </div>
+                    <div class="result-item result-warning">
+                        <div class="result-label">⏳ Ggf. Nachreichung</div>
+                        <div class="result-text">${nachreichung}</div>
+                    </div>
+                    <div class="result-item result-error">
+                        <div class="result-label">⚠️ Sachliche Grenzen</div>
+                        <div class="result-text">${grenzen}</div>
+                    </div>
+                `;
+
+                elements.kurzfristOutput.innerHTML = html;
+                elements.timestampKurzfrist.textContent = `Erstellt: ${formatTimestamp()}`;
+                elements.resultKurzfrist.classList.add('visible');
+                updateActionButtons();
+            }
+
+            // ============================================================
+            // NACHWEIS-CHECK LOGIK
+            // ============================================================
+
+            function generateNachweisResult() {
+                const typ = elements.nachweistyp.value;
+                const zeitrahmen = elements.zeitrahmen.value;
+                const besonderheit = elements.besonderheit.value;
+
+                if (!typ || !zeitrahmen || !besonderheit) {
+                    showToast('Bitte alle Felder ausfüllen');
+                    return;
+                }
+
+                // Ampel-Bewertung berechnen
+                let ampelStatus = 'green';
+                let ampelText = 'Formal plausibel';
+                let ampelDesc = 'Alle Standardkriterien für diesen Nachweistyp sind typischerweise erfüllt.';
+
+                // Logik für Ampel-Bestimmung
+                if (typ === 'verlust') {
+                    if (zeitrahmen === 'nachtraeglich') {
+                        ampelStatus = 'red';
+                        ampelText = 'Rückfrage empfohlen';
+                        ampelDesc = 'Bei nachträglicher Verlustmeldung sind wichtige Elemente zu klären.';
+                    } else {
+                        ampelStatus = 'yellow';
+                        ampelText = 'Prüfenswert';
+                        ampelDesc = 'Verlustfälle erfordern in der Regel zusätzliche Dokumentation.';
+                    }
+                } else if (zeitrahmen === 'nachtraeglich') {
+                    ampelStatus = 'yellow';
+                    ampelText = 'Prüfenswert';
+                    ampelDesc = 'Nachträgliche Nachweise benötigen oft ergänzende Erläuterungen.';
+                } else if (besonderheit === 'teillieferung') {
+                    ampelStatus = 'yellow';
+                    ampelText = 'Prüfenswert';
+                    ampelDesc = 'Bei Teillieferungen sollte die Vollständigkeit nachvollziehbar sein.';
+                } else if (besonderheit === 'ersatz' && typ !== 'tausch') {
+                    ampelStatus = 'yellow';
+                    ampelText = 'Prüfenswert';
+                    ampelDesc = 'Ersatzausgaben erfordern meist einen dokumentierten Grund.';
+                }
+
+                // Ampel-HTML
+                const ampelClass = `ampel-${ampelStatus}`;
+                const ampelIcon = ampelStatus === 'green' ? '🟢' :
+                                  ampelStatus === 'yellow' ? '🟡' : '🔴';
+
+                // Checkliste basierend auf Typ
+                const checklistItems = getChecklist(typ, besonderheit);
+
+                const html = `
+                    <div class="ampel ${ampelClass}">
+                        <span class="ampel-icon">${ampelIcon}</span>
+                        <div class="ampel-content">
+                            <div class="ampel-status">${ampelText}</div>
+                            <div class="ampel-desc">${ampelDesc}</div>
+                        </div>
+                    </div>
+                    <h3 class="card-title" style="margin-top: var(--spacing-md);">
+                        <span>✓</span>
+                        Typische Prüfpunkte
+                    </h3>
+                    <ul class="checklist">
+                        ${checklistItems.map((item, i) => `
+                            <li class="checklist-item">
+                                <input type="checkbox" class="checklist-checkbox" id="check-${i}">
+                                <label class="checklist-label" for="check-${i}">${item}</label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: var(--spacing-md);">
+                        <em>Hinweis: Das Tool prüft keine echten Dokumente. Die Checkliste dient nur der Orientierung.</em>
+                    </p>
+                `;
+
+                elements.nachweisOutput.innerHTML = html;
+                elements.timestampNachweis.textContent = `Erstellt: ${formatTimestamp()}`;
+                elements.resultNachweis.classList.add('visible');
+                updateActionButtons();
+            }
+
+            function getChecklist(typ, besonderheit) {
+                const baseChecklist = [
+                    'Datum erkennbar?',
+                    'Unterschriften vorhanden?',
+                    'Auflistung nachvollziehbar?',
+                    'Mengenstimmigkeit prüfbar?'
+                ];
+
+                const typSpecific = {
+                    einkleidung: ['Empfängerbereich erkennbar?', 'Ausgabestelle dokumentiert?'],
+                    rueckgabe: ['Rückgabegrund nachvollziehbar?', 'Zustandsbewertung vorhanden?'],
+                    tausch: ['Tauschgrund angegeben?', 'Alte und neue Artikel gegenübergestellt?'],
+                    verlust: ['Verlustumstände beschrieben?', 'Meldezeitpunkt dokumentiert?', 'Ggf. Stellungnahme vorhanden?']
+                };
+
+                const besonderheitSpecific = {
+                    teillieferung: ['Lieferumfang klar abgegrenzt?', 'Restlieferung vermerkt?'],
+                    ersatz: ['Ersatzgrund dokumentiert?', 'Bezug zum Ursprungsartikel erkennbar?']
+                };
+
+                let checklist = [...baseChecklist];
+                if (typSpecific[typ]) {
+                    checklist = [...checklist, ...typSpecific[typ]];
+                }
+                if (besonderheit !== 'keine' && besonderheitSpecific[besonderheit]) {
+                    checklist = [...checklist, ...besonderheitSpecific[besonderheit]];
+                }
+
+                return checklist;
+            }
+
+            // ============================================================
+            // HILFSFUNKTIONEN
+            // ============================================================
+
+            function formatTimestamp() {
+                const now = new Date();
+                return now.toLocaleString('de-DE', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            function showToast(message) {
+                elements.toast.textContent = message;
+                elements.toast.classList.add('visible');
+                setTimeout(() => {
+                    elements.toast.classList.remove('visible');
+                }, 2500);
+            }
+
+            function updateActionButtons() {
+                const kurzfristVisible = elements.resultKurzfrist.classList.contains('visible');
+                const nachweisVisible = elements.resultNachweis.classList.contains('visible');
+                const hasResult = kurzfristVisible || nachweisVisible;
+
+                elements.btnCopy.disabled = !hasResult;
+                elements.btnPrint.disabled = !hasResult;
+            }
+
+            function getCurrentResultText() {
+                const activePanel = document.querySelector('.mode-panel.active');
+                const resultSection = activePanel.querySelector('.result-section.visible');
+
+                if (!resultSection) return '';
+
+                // Textinhalt extrahieren (ohne HTML)
+                const clone = resultSection.cloneNode(true);
+                // Checkboxen durch [x] oder [ ] ersetzen
+                clone.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    const text = document.createTextNode(cb.checked ? '[x] ' : '[ ] ');
+                    cb.parentNode.replaceChild(text, cb);
+                });
+
+                return clone.textContent.trim().replace(/\s+/g, ' ').replace(/ ([✅⏳⚠️🟢🟡🔴])/g, '\n\n$1');
+            }
+
+            async function copyToClipboard() {
+                const text = getCurrentResultText();
+                if (!text) {
+                    showToast('Kein Ergebnis zum Kopieren');
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast('In Zwischenablage kopiert');
+                } catch (err) {
+                    // Fallback für ältere Browser
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    showToast('In Zwischenablage kopiert');
+                }
+            }
+
+            function resetAll() {
+                // Alle Selects zurücksetzen
+                const selects = document.querySelectorAll('.form-select');
+                selects.forEach(select => select.selectedIndex = 0);
+
+                // Ergebnisse ausblenden
+                elements.resultKurzfrist.classList.remove('visible');
+                elements.resultNachweis.classList.remove('visible');
+                elements.kurzfristOutput.innerHTML = '';
+                elements.nachweisOutput.innerHTML = '';
+
+                // Buttons aktualisieren
+                updateActionButtons();
+
+                showToast('Alle Eingaben zurückgesetzt');
+            }
+
+            function printResult() {
+                window.print();
+            }
+
+            // ============================================================
+            // EVENT LISTENER
+            // ============================================================
+
+            // Theme Toggle
+            elements.themeToggle.addEventListener('click', toggleTheme);
+
+            // Moduswechsel
+            elements.segmentBtns.forEach(btn => {
+                btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+            });
+
+            // Kurzfrist-Check
+            elements.btnKurzfrist.addEventListener('click', generateKurzfristResult);
+
+            // Nachweis-Check
+            elements.btnNachweis.addEventListener('click', generateNachweisResult);
+
+            // Action Buttons
+            elements.btnCopy.addEventListener('click', copyToClipboard);
+            elements.btnPrint.addEventListener('click', printResult);
+            elements.btnReset.addEventListener('click', resetAll);
+
+            // ============================================================
+            // INITIALISIERUNG
+            // ============================================================
+
+            initTheme();
+            updateActionButtons();
+
+            // Service Worker für Offline-Nutzung (optional)
+            if ('serviceWorker' in navigator) {
+                // Inline Service Worker via Blob
+                const swCode = `
+                    const CACHE_NAME = 'einkleidung-v1';
+                    self.addEventListener('install', e => {
+                        e.waitUntil(
+                            caches.open(CACHE_NAME).then(cache => cache.addAll(['/']))
+                        );
+                    });
+                    self.addEventListener('fetch', e => {
+                        e.respondWith(
+                            caches.match(e.request).then(r => r || fetch(e.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {
+                    // Service Worker Registrierung fehlgeschlagen - kein Problem
+                });
+            }
+
+        })();
+    </script>
+</body>
+</html>
